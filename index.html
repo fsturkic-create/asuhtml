@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>♥</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@0;1&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    cursor: crosshair;
+    font-family: 'Dancing Script', cursive;
+  }
+
+  .hint {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.15);
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    pointer-events: none;
+    transition: opacity 1s;
+    font-style: italic;
+  }
+
+  .hint.hidden { opacity: 0; }
+
+  .heart-wrap {
+    position: fixed;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    animation: heartLife 4s ease-out forwards;
+  }
+
+  .heart-svg {
+    filter: drop-shadow(0 0 18px currentColor);
+  }
+
+  .heart-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -46%);
+    text-align: center;
+    color: #000;
+    font-family: 'Dancing Script', cursive;
+    font-weight: 700;
+    line-height: 1.15;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  @keyframes heartLife {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(-8deg); }
+    15%  { opacity: 1; transform: translate(-50%, -50%) scale(1.15) rotate(3deg); }
+    30%  { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+    70%  { opacity: 1; transform: translate(-50%, calc(-50% - 40px)) scale(1) rotate(0deg); }
+    100% { opacity: 0; transform: translate(-50%, calc(-50% - 90px)) scale(0.85) rotate(5deg); }
+  }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: #0a0a0a;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 40px 48px;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(220,60,90,0.15);
+  }
+
+  .modal h2 {
+    color: #fff;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 22px;
+    margin-bottom: 6px;
+    font-weight: 400;
+    letter-spacing: 1px;
+  }
+
+  .modal p {
+    color: rgba(255,255,255,0.35);
+    font-family: 'Playfair Display', serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .modal input {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px;
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    outline: none;
+    text-align: center;
+    transition: border-color 0.3s;
+  }
+  .modal input:focus { border-color: rgba(220,60,90,0.5); }
+  .modal input::placeholder { color: rgba(255,255,255,0.2); }
+
+  .modal button {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #c0392b, #e74c3c);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Dancing Script', cursive;
+    font-size: 18px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 1px;
+  }
+  .modal button:hover { opacity: 0.9; transform: scale(1.01); }
+  .modal button:active { transform: scale(0.98); }
+
+  .close-hint {
+    margin-top: 18px;
+    color: rgba(255,255,255,0.2);
+    font-family: 'Playfair Display', serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .close-hint:hover { color: rgba(255,255,255,0.5); }
+</style>
+</head>
+<body>
+
+<div class="hint" id="hint">tıkla</div>
+
+<script>
+  const COLORS = [
+    { fill: '#e74c3c', text: '#000' },
+    { fill: '#c0392b', text: '#fff' },
+    { fill: '#ff6b81', text: '#000' },
+    { fill: '#ff4757', text: '#fff' },
+    { fill: '#a93226', text: '#fff' },
+    { fill: '#ff8b94', text: '#000' },
+    { fill: '#d63031', text: '#fff' },
+  ];
+
+  const hint = document.getElementById('hint');
+
+  document.addEventListener('click', (e) => {
+    hint.classList.add('hidden');
+    spawnHeart(e.clientX, e.clientY);
+  });
+
+  function spawnHeart(x, y) {
+    const size = 90 + Math.random() * 60; // 90–150px
+    const color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    const msg = customText || 'ASU';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'heart-wrap';
+    wrap.style.left = x + 'px';
+    wrap.style.top = y + 'px';
+
+    // SVG kalp
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', size);
+    svg.setAttribute('height', size);
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.className = 'heart-svg';
+    svg.style.color = color.fill;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M50 85 C50 85 10 58 10 32 C10 18 22 8 35 8 C42 8 48 12 50 16 C52 12 58 8 65 8 C78 8 90 18 90 32 C90 58 50 85 50 85Z');
+    path.setAttribute('fill', color.fill);
+    svg.appendChild(path);
+    wrap.appendChild(svg);
+
+    // Yazı
+    const txt = document.createElement('div');
+    txt.className = 'heart-text';
+    txt.style.color = color.text;
+    txt.style.fontSize = Math.round(size * 0.15) + 'px';
+    txt.style.maxWidth = Math.round(size * 0.7) + 'px';
+    txt.style.whiteSpace = 'normal';
+    txt.textContent = msg;
+    wrap.appendChild(txt);
+
+    document.body.appendChild(wrap);
+
+    // Animasyon bitince kaldır
+    wrap.addEventListener('animationend', () => wrap.remove());
+  }
+</script>
+</body>
+</html>
